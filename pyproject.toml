@@ -15,6 +15,8 @@ dev = [
     "pytest>=9.2",
     "pytest-cov>=7.1",
     "ruff>=0.17",
+    # Exact pin: new zizmor releases add audits that could fail CI without any change here.
+    "zizmor==1.33.1",
 ]
 
 [build-system]

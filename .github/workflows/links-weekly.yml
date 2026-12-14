@@ -1,0 +1,53 @@
+name: Weekly link check
+
+# Checks every link, including external ones, once a week. PRs only check internal links
+# (ci.yml), so link rot elsewhere on the web never blocks a merge. Broken links are reported
+# in a single open issue labelled `link-rot`.
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: links-weekly
+  cancel-in-progress: true
+
+jobs:
+  links:
+    name: External link check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write # open or update the `link-rot` issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --no-progress
+            --max-retries 3
+            --accept 200..=299,429
+            --remap '^https://github.com/${{ github.repository }}/(blob|tree)/main/ file://${{ github.workspace }}/'
+            './*.md' './.github/*.md'
+          output: lychee/out.md
+          fail: false
+      - name: Report broken links in an issue
+        if: steps.lychee.outputs.exit_code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create link-rot --color B60205 --description "Broken links found by the weekly check" --force
+          existing=$(gh issue list --label link-rot --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file lychee/out.md
+          else
+            gh issue create --title "Broken links found by the weekly link check" --label link-rot --body-file lychee/out.md
+          fi
