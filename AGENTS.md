@@ -90,7 +90,9 @@ Run before opening a pull request:
 scripts/check.sh
 ```
 
-It checks formatting and lint (Ruff), types (mypy, strict), runs the tests with coverage (pytest) and lints Markdown.
+It checks formatting and lint (Ruff), types (mypy, strict), runs the tests with coverage (pytest), audits the workflows
+(zizmor), lints Markdown and, if `lychee` is installed, checks links. The PR title check and the tests on Python 3.15
+run only in CI.
 To run it before every push automatically, turn on the repo's hook once per clone: `git config core.hooksPath .githooks`.
 Markdown style: underscores for emphasis (`_text_`), `-` for lists, a language on every code block.
 

@@ -3,8 +3,7 @@
 A starting point for new Python repos, set up to follow my
 [engineering handbook](https://htflynn0.github.io/engineering-handbook/) from the first commit.
 
-**Status: in progress.** The repo basics, agent rules, Python toolchain and local checks are in place; CI and
-Dependabot are being added next.
+**Status: ready to use.** Repo settings still have to be set by hand in each new repo (see below).
 
 ## What you get
 
@@ -17,7 +16,12 @@ Dependabot are being added next.
   with an example package in [`src/python_project_template/`](src/python_project_template/).
 - **Local checks:** [`scripts/check.sh`](scripts/check.sh) runs every check, and an optional
   [pre-push hook](.githooks/pre-push) runs it before each push.
-- **Coming next:** CI and Dependabot.
+- **CI on every pull request** ([`ci.yml`](.github/workflows/ci.yml)): Markdown lint, an offline link check, a
+  [zizmor](https://docs.zizmor.sh/) audit of the workflows, lint and types, and the tests on Python 3.14 and 3.15. The
+  PR title must be a Conventional Commit ([`pr-title.yml`](.github/workflows/pr-title.yml)), and external links are
+  checked weekly ([`links-weekly.yml`](.github/workflows/links-weekly.yml)).
+- **Pinned and patched:** actions are pinned to commit SHAs, tools are locked in `uv.lock`, uv itself is pinned, and
+  [Dependabot](.github/dependabot.yml) updates them all weekly.
 
 ## Start a new repo from it
 
