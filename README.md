@@ -3,8 +3,8 @@
 A starting point for new Python repos, set up to follow my
 [engineering handbook](https://htflynn0.github.io/engineering-handbook/) from the first commit.
 
-**Status: in progress.** The repo basics and agent rules are in place; the Python toolchain, local checks and CI are
-being added next.
+**Status: in progress.** The repo basics, agent rules, Python toolchain and local checks are in place; CI and
+Dependabot are being added next.
 
 ## What you get
 
@@ -12,8 +12,12 @@ being added next.
   [`CLAUDE.md`](CLAUDE.md) importing it, and a Claude Code guardrail hook in [`.claude/`](.claude/).
 - **Repo basics:** an [MIT licence](LICENSE), a [security policy](SECURITY.md) and a
   [pull request template](.github/pull_request_template.md).
-- **Coming next:** uv, Ruff, mypy (strict) and pytest with coverage in a `src/` layout; `scripts/check.sh` to run every
-  check locally; CI and Dependabot.
+- **Python toolchain:** [uv](https://docs.astral.sh/uv/) with a committed `uv.lock`, Python 3.14+, Ruff (format and
+  lint), mypy (strict), and pytest with coverage - set up in [`pyproject.toml`](pyproject.toml) for a `src/` layout,
+  with an example package in [`src/python_project_template/`](src/python_project_template/).
+- **Local checks:** [`scripts/check.sh`](scripts/check.sh) runs every check, and an optional
+  [pre-push hook](.githooks/pre-push) runs it before each push.
+- **Coming next:** CI and Dependabot.
 
 ## Start a new repo from it
 
@@ -21,7 +25,19 @@ being added next.
 2. Follow the handbook's
    [new-repo playbook](https://htflynn0.github.io/engineering-handbook/playbooks/new-repo/) for the settings a template
    can't copy (merging, rulesets, security, collaborators).
-3. Replace this README and the "This repo" section of `AGENTS.md` with your project's own.
+3. Rename the example package (`src/python_project_template/`, plus `name` in `pyproject.toml` and `source` under
+   `[tool.coverage.run]`), and replace its code and tests with your own.
+4. Replace this README and the "This repo" section of `AGENTS.md` with your project's own.
+
+## Work on it
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/); it installs the right Python itself.
+
+```bash
+uv sync                                 # create .venv from uv.lock
+scripts/check.sh                        # every check, the same as CI
+git config core.hooksPath .githooks     # optional: run the checks before each push
+```
 
 ## How this was built
 
