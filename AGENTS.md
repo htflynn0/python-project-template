@@ -90,13 +90,16 @@ Run before opening a pull request:
 scripts/check.sh
 ```
 
-The Python tooling, `scripts/check.sh` and CI are still being added; until then, there are no local checks.
+It checks formatting and lint (Ruff), types (mypy, strict), runs the tests with coverage (pytest) and lints Markdown.
+To run it before every push automatically, turn on the repo's hook once per clone: `git config core.hooksPath .githooks`.
 Markdown style: underscores for emphasis (`_text_`), `-` for lists, a language on every code block.
 
 ### Conventions
 
-- Files copied from the handbook (the shared core above, `.claude/`, the pull request template) stay identical to the
-  handbook's. Change them there first, then copy them here.
+- Files copied from the handbook (the shared core above, `.claude/`, `tests/test_git_guard.py`, the pull request
+  template) stay identical to the handbook's. Change them there first, then copy them here. The copied Python files are
+  excluded from Ruff and mypy in `pyproject.toml` for that reason.
+- The example package `src/python_project_template/` is a placeholder: a new repo renames it and replaces its code.
 
 ### Exceptions
 

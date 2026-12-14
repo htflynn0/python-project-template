@@ -1,6 +1,7 @@
 # Python / uv
 .venv/
 __pycache__/
+.coverage
 
 # Claude Code personal settings (project settings in .claude/settings.json are committed)
 .claude/settings.local.json

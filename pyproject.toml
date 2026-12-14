@@ -1,0 +1,66 @@
+[project]
+name = "python-project-template"
+version = "0.1.0"
+description = "A starting point for new Python repos, following the engineering handbook."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+# Latest stable Python minus one (handbook: Python standard, ADR-0003).
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "ruff>=0.17",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+# Pins uv itself: CI (astral-sh/setup-uv) and local runs both use this version.
+required-version = "==0.13.15"
+
+[tool.ruff]
+# Ruff's default line length (88) and formatter settings.
+src = ["src", "tests"]
+# Copied unchanged from the engineering handbook (see AGENTS.md), so not reformatted here.
+# The hook must also stay runnable on Python 3.9+, which formatting for 3.14 would break.
+extend-exclude = [".claude", "tests/test_git_guard.py"]
+
+[tool.ruff.lint]
+# Ruff's defaults (E4, E7, E9, F) plus a curated set; see the handbook's Python standard.
+extend-select = ["E", "W", "I", "B", "UP", "N", "D", "SIM", "S"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: no docstrings required, and pytest is built on `assert`.
+"tests/**" = ["D", "S101"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+# Copied unchanged from the engineering handbook (see AGENTS.md).
+exclude = ['^tests/test_git_guard\.py$']
+
+[tool.pytest]
+testpaths = ["tests"]
+addopts = [
+    "-q",
+    "--strict-markers",
+    # Integration tests are skipped by default; run them with `pytest -m integration`.
+    "-m", "not integration",
+    "--cov", "--cov-branch", "--cov-report=term-missing",
+]
+markers = [
+    "integration: touches the network or files outside tmp_path (skipped by default)",
+]
+
+[tool.coverage.run]
+source = ["python_project_template"]
