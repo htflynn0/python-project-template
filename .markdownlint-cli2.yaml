@@ -1,0 +1,9 @@
+config:
+  default: true
+  # Long lines are fine in prose; let the editor wrap.
+  MD013: false
+
+ignores:
+  - ".venv/**"
+  # CLAUDE.md is a single `@AGENTS.md` import line, not a document with a heading.
+  - "CLAUDE.md"
