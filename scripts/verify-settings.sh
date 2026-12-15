@@ -27,7 +27,12 @@ expect "merging: squash only, PR title and description, delete head branches" \
 
 # Rulesets: each file's ruleset exists, is active and applies to main.
 active_on_main=$(gh api "repos/$repo/rules/branches/main" --jq '[.[].ruleset_id] | unique | map(tostring) | join(" ")')
-for file in .github/rulesets/*.json; do
+shopt -s nullglob
+ruleset_files=(.github/rulesets/*.json)
+if [ ${#ruleset_files[@]} -eq 0 ]; then
+  fail "rulesets: no .github/rulesets/*.json in $(pwd) to compare against (run this from a repo that has them, such as a clone of python-project-template)"
+fi
+for file in "${ruleset_files[@]}"; do
   name=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["name"])' "$file")
   id=$(gh api "repos/$repo/rulesets" --jq ".[] | select(.name == \"$name\") | .id")
   if [ -z "$id" ]; then
