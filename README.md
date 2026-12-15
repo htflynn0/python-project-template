@@ -28,7 +28,9 @@ A starting point for new Python repos, set up to follow my
 1. Click **Use this template** → **Create a new repository**.
 2. Follow the handbook's
    [new-repo playbook](https://htflynn0.github.io/engineering-handbook/playbooks/new-repo/) for the settings a template
-   can't copy (merging, rulesets, security, collaborators).
+   can't copy. The two `main` rulesets are ready to import from [`.github/rulesets/`](.github/rulesets/)
+   (**Settings → Rulesets → New ruleset → Import a ruleset**), and
+   [`scripts/verify-settings.sh`](scripts/verify-settings.sh) checks the result.
 3. Rename the example package (`src/python_project_template/`, plus `name` in `pyproject.toml` and `source` under
    `[tool.coverage.run]`), and replace its code and tests with your own.
 4. Replace this README and the "This repo" section of `AGENTS.md` with your project's own.

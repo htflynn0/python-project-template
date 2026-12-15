@@ -1,0 +1,79 @@
+{
+  "id": 29530632,
+  "name": "Protect main",
+  "target": "branch",
+  "source_type": "Repository",
+  "source": "htflynn0/python-project-template",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "~DEFAULT_BRANCH"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "type": "deletion"
+    },
+    {
+      "type": "non_fast_forward"
+    },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": true,
+        "required_reviewers": [],
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": true,
+        "require_extra_approval_for_unattributed_changes": true,
+        "allowed_merge_methods": [
+          "merge",
+          "squash",
+          "rebase"
+        ]
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          {
+            "context": "PR title",
+            "integration_id": 15368
+          },
+          {
+            "context": "Markdown lint",
+            "integration_id": 15368
+          },
+          {
+            "context": "Link check",
+            "integration_id": 15368
+          },
+          {
+            "context": "Workflow audit",
+            "integration_id": 15368
+          },
+          {
+            "context": "Lint and types",
+            "integration_id": 15368
+          },
+          {
+            "context": "Tests (Python 3.14)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Tests (Python 3.15)",
+            "integration_id": 15368
+          }
+        ]
+      }
+    }
+  ],
+  "bypass_actors": []
+}

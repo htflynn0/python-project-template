@@ -102,6 +102,9 @@ Markdown style: underscores for emphasis (`_text_`), `-` for lists, a language o
   template) stay identical to the handbook's. Change them there first, then copy them here, keeping the hook
   executable. The hook is linted as Python 3.9 (`per-file-target-version` in `pyproject.toml`), because it runs on
   whatever Python the machine has.
+- `.github/rulesets/*.json` are rulesets exported from this repo's live settings, unchanged, for new repos to import.
+  If a ruleset changes, htflynn0 re-exports it; `scripts/verify-settings.sh` fails when the files and the live rules
+  differ.
 - The example package `src/python_project_template/` is a placeholder: a new repo renames it and replaces its code.
 
 ### Exceptions
