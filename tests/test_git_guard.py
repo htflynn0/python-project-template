@@ -20,9 +20,11 @@ BLOCK, ALLOW = 2, 0
 
 
 def git(cwd: Path, *args: str) -> None:
-    subprocess.run(
-        ["git", "-c", "user.name=test", "-c", "user.email=test@example.com", *args],
-        cwd=cwd, check=True, capture_output=True,
+    subprocess.run(  # noqa: S603 - fixed arguments
+        ["git", "-c", "user.name=test", "-c", "user.email=test@example.com", *args],  # noqa: S607 - git from PATH, like the hook
+        cwd=cwd,
+        check=True,
+        capture_output=True,
     )
 
 
@@ -44,9 +46,16 @@ def repos(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
 
 
 def run_hook(command: str, cwd: Path, tool: str = "Bash", script: Path = HOOK) -> int:
-    payload = json.dumps({"tool_name": tool, "tool_input": {"command": command}, "cwd": str(cwd)})
-    argv = ["sh", str(script)] if script.suffix == ".sh" else [sys.executable, str(script)]
-    return subprocess.run(argv, input=payload, text=True, capture_output=True).returncode
+    payload = json.dumps(
+        {"tool_name": tool, "tool_input": {"command": command}, "cwd": str(cwd)}
+    )
+    argv = (
+        ["sh", str(script)] if script.suffix == ".sh" else [sys.executable, str(script)]
+    )
+    # The exit code is the result under test, so check=False.
+    return subprocess.run(  # noqa: S603 - runs the hook under test
+        argv, input=payload, text=True, capture_output=True, check=False
+    ).returncode
 
 
 BLOCKED_ON_FEATURE_BRANCH = [
@@ -123,7 +132,10 @@ BLOCKED_ON_FEATURE_BRANCH = [
     "gh api --method DELETE repos/o/r/rulesets/1",
     "gh api -XPATCH repos/o/r",
     "gh api repos/o/r/git/refs -f ref=refs/heads/x -f sha=abc",
-    "gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'",
+    (
+        "gh api graphql -f query='mutation { mergePullRequest(input: {}) "
+        "{ clientMutationId } }'"
+    ),
     "gh repo edit --visibility public",
     "gh repo delete o/r --yes",
     "gh secret set TOKEN",
@@ -200,61 +212,97 @@ ALLOWED_ON_MAIN = [
 
 
 @pytest.mark.parametrize("command", BLOCKED_ON_FEATURE_BRANCH)
-def test_blocked_on_feature_branch(repos, command):
+def test_blocked_on_feature_branch(repos: dict[str, Path], command: str) -> None:
     assert run_hook(command, repos["feat/x"]) == BLOCK
 
 
 @pytest.mark.parametrize("command", ALLOWED_ON_FEATURE_BRANCH)
-def test_allowed_on_feature_branch(repos, command):
+def test_allowed_on_feature_branch(repos: dict[str, Path], command: str) -> None:
     assert run_hook(command, repos["feat/x"]) == ALLOW
 
 
 @pytest.mark.parametrize("command", BLOCKED_ON_MAIN)
-def test_blocked_on_main(repos, command):
-    assert run_hook(command.format(repo=repos["main"]), repos["feat/x"] if "{repo}" in command else repos["main"]) == BLOCK
+def test_blocked_on_main(repos: dict[str, Path], command: str) -> None:
+    assert (
+        run_hook(
+            command.format(repo=repos["main"]),
+            repos["feat/x"] if "{repo}" in command else repos["main"],
+        )
+        == BLOCK
+    )
 
 
 @pytest.mark.parametrize("command", ALLOWED_ON_MAIN)
-def test_allowed_on_main(repos, command):
+def test_allowed_on_main(repos: dict[str, Path], command: str) -> None:
     assert run_hook(command, repos["main"]) == ALLOW
 
 
-def test_powershell_tool_is_guarded(repos):
+def test_powershell_tool_is_guarded(repos: dict[str, Path]) -> None:
     assert run_hook("git push --force", repos["feat/x"], tool="PowerShell") == BLOCK
 
 
-def test_other_tools_are_ignored(repos):
+def test_other_tools_are_ignored(repos: dict[str, Path]) -> None:
     assert run_hook("git push --force", repos["feat/x"], tool="Read") == ALLOW
 
 
-def test_unknown_branch_fails_closed(tmp_path):
+def test_unknown_branch_fails_closed(tmp_path: Path) -> None:
     # Not a git repo: the hook can't tell which branch a bare push targets.
     assert run_hook("git push", tmp_path) == BLOCK
 
 
 @pytest.mark.parametrize("raw", ["not json", "", "﻿{"])
-def test_unreadable_input_fails_closed(raw):
-    result = subprocess.run([sys.executable, str(HOOK)], input=raw, text=True, capture_output=True)
+def test_unreadable_input_fails_closed(raw: str) -> None:
+    result = subprocess.run(  # noqa: S603 - runs the hook under test
+        [sys.executable, str(HOOK)],
+        input=raw,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
     assert result.returncode == BLOCK
 
 
-def test_bom_and_crlf_input_is_read(repos):
-    payload = "﻿" + json.dumps(
-        {"tool_name": "Bash", "tool_input": {"command": "git push -f"}, "cwd": str(repos["feat/x"])}
-    ) + "\r\n"
-    result = subprocess.run([sys.executable, str(HOOK)], input=payload, text=True, capture_output=True)
+def test_bom_and_crlf_input_is_read(repos: dict[str, Path]) -> None:
+    payload = (
+        "﻿"
+        + json.dumps(
+            {
+                "tool_name": "Bash",
+                "tool_input": {"command": "git push -f"},
+                "cwd": str(repos["feat/x"]),
+            }
+        )
+        + "\r\n"
+    )
+    result = subprocess.run(  # noqa: S603 - runs the hook under test
+        [sys.executable, str(HOOK)],
+        input=payload,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
     assert result.returncode == BLOCK
 
 
-def test_launcher_runs_the_hook(repos):
+def test_launcher_runs_the_hook(repos: dict[str, Path]) -> None:
     assert run_hook("git push --force", repos["feat/x"], script=LAUNCHER) == BLOCK
     assert run_hook("git status", repos["feat/x"], script=LAUNCHER) == ALLOW
 
 
-def test_block_message_explains_itself(repos):
+def test_block_message_explains_itself(repos: dict[str, Path]) -> None:
     payload = json.dumps(
-        {"tool_name": "Bash", "tool_input": {"command": "git push -f"}, "cwd": str(repos["feat/x"])}
+        {
+            "tool_name": "Bash",
+            "tool_input": {"command": "git push -f"},
+            "cwd": str(repos["feat/x"]),
+        }
     )
-    result = subprocess.run([sys.executable, str(HOOK)], input=payload, text=True, capture_output=True)
+    result = subprocess.run(  # noqa: S603 - runs the hook under test
+        [sys.executable, str(HOOK)],
+        input=payload,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
     assert "force-push is not allowed" in result.stderr
     assert "AGENTS.md" in result.stderr
