@@ -99,8 +99,9 @@ Markdown style: underscores for emphasis (`_text_`), `-` for lists, a language o
 ### Conventions
 
 - Files copied from the handbook (the shared core above, `.claude/`, `tests/test_git_guard.py`, the pull request
-  template) stay identical to the handbook's. Change them there first, then copy them here. The copied Python files are
-  excluded from Ruff and mypy in `pyproject.toml` for that reason.
+  template) stay identical to the handbook's. Change them there first, then copy them here, keeping the hook
+  executable. The hook is linted as Python 3.9 (`per-file-target-version` in `pyproject.toml`), because it runs on
+  whatever Python the machine has.
 - The example package `src/python_project_template/` is a placeholder: a new repo renames it and replaces its code.
 
 ### Exceptions
